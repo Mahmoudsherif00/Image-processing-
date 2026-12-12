@@ -9,8 +9,8 @@ def to_binary(path, threshold=128, invert=False):
     return (gray > threshold).astype(np.uint8)          
 
 
+
 def make_kernel(shape="rect", size=3):
-    """shape: 'rect' | 'cross' | 'ellipse'   ,   size: رقم فردي (3, 5, 7, ...)"""
     k = np.zeros((size, size), dtype=np.uint8)
     r = size // 2
 
@@ -32,8 +32,8 @@ def dilation(img, kernel):
     for i in range(1, h - 1):
         for j in range(1, w - 1):
             found = False
-            for dy in range(3):
-                for dx in range(3):
+            for dy in range(kernel.shape[0]):
+                for dx in range(kernel.shape[1]):
                     if kernel[dy][dx] == 1 and img[i - 1 + dy, j - 1 + dx] == 1:
                         found = True
             if found:
@@ -48,8 +48,8 @@ def erosion(img, kernel):
     for i in range(1, h - 1):
         for j in range(1, w - 1):
             fits = True
-            for dy in range(3):
-                for dx in range(3):
+            for dy in range(kernel.shape[0]):
+                for dx in range(kernel.shape[1]):
                     if kernel[dy][dx] == 1 and img[i - 1 + dy, j - 1 + dx] == 0:
                         fits = False
             if fits:
