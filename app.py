@@ -221,6 +221,15 @@ def prepare_for_display(image: np.ndarray, mode: str = "auto") -> np.ndarray:
     if mode == "binary":
         return np.ascontiguousarray((array > 0).astype(np.uint8) * 255)
 
+    if mode == "signed_laplacian":
+        response = np.asarray(array, dtype=np.float64)
+        response = np.nan_to_num(response, nan=0.0, posinf=0.0, neginf=0.0)
+        max_abs = float(np.max(np.abs(response)))
+        if max_abs == 0:
+            return np.full(response.shape, 127, dtype=np.uint8)
+        normalized = 127.5 + (response / max_abs) * 127.5
+        return np.ascontiguousarray(np.clip(normalized, 0, 255).astype(np.uint8))
+
     if mode == "normalize":
         values = np.asarray(array, dtype=np.float64)
         values = np.nan_to_num(values, nan=0.0, posinf=0.0, neginf=0.0)
@@ -311,7 +320,7 @@ def process_filter(filter_id: str, images: dict[str, np.ndarray]) -> list[tuple[
         response = laplacian_sharpening(blurred_gray, laplacian_kernel)
         return [
             ("Blurred Image", blurred, "auto"),
-            ("Laplacian Response", response, "normalize"),
+            ("Laplacian Response", response, "signed_laplacian"),
         ]
 
     if filter_id == "sobel":
