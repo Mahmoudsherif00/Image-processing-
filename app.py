@@ -253,10 +253,20 @@ def process_filter(filter_id: str, images: dict[str, np.ndarray]) -> list[tuple[
 
     if filter_id == "rgb_separation":
         red, green, blue = separate_channels(bgr)
+
+        red_rgb = np.zeros((*red.shape, 3), dtype=np.uint8)
+        red_rgb[:, :, 0] = red
+
+        green_rgb = np.zeros((*green.shape, 3), dtype=np.uint8)
+        green_rgb[:, :, 1] = green
+
+        blue_rgb = np.zeros((*blue.shape, 3), dtype=np.uint8)
+        blue_rgb[:, :, 2] = blue
+
         return [
-            ("Red Channel", red, "auto"),
-            ("Green Channel", green, "auto"),
-            ("Blue Channel", blue, "auto"),
+            ("Red Channel", red_rgb, "auto"),
+            ("Green Channel", green_rgb, "auto"),
+            ("Blue Channel", blue_rgb, "auto"),
         ]
 
     if filter_id in ARITHMETIC_OPTIONS:
