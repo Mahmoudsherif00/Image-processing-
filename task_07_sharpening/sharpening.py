@@ -1,3 +1,6 @@
+from email.mime import image
+from tkinter import Image
+
 import numpy as np
 
 Gaussian_sigma = 3
@@ -36,5 +39,9 @@ def laplacian_sharpening(image , kernel):
             result[i, j] = total
     return result
 
+image = np.array(Image.open("photo.jpg").convert("RGB"))
+
+blurred   = average_blur(image)
+sharpened = laplacian_sharpening(blurred, laplacian_kernel)
 
 
